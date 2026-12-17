@@ -267,6 +267,7 @@
       if (amountMatches.length !== 1) {
         throw new Error(amountMatches.length ? "Add just one amount to describe a single expense." : "Add an amount, like 1200 or ₹1,200.");
       }
+      if (/[-−]\s*(?:₹\s*)?\d/.test(sentence)) throw new Error("The amount needs to be greater than zero.");
       const amountText = amountMatches[0][1].replace(/,/g, "");
       const amount = Math.round(Number(amountText) * 100);
       if (!Number.isFinite(amount) || amount <= 0) throw new Error("The amount needs to be greater than zero.");
@@ -290,7 +291,9 @@
 
       const participants = [];
       for (const name of [...names, payer]) {
-        if (!participants.some(person => person.toLocaleLowerCase() === name.toLocaleLowerCase())) participants.push(name);
+        if (!participants.some(person => person.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+          participants.push(name.toLocaleLowerCase() === payer.toLocaleLowerCase() ? payer : name);
+        }
       }
       if (participants.length > 20) throw new Error("This splitter supports up to 20 people at a time.");
 
